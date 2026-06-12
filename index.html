@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>技术手账 | Personal Tech Blog</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="站点导航">
+        <a class="brand" href="#library" data-view-link="library" aria-label="回到文章库">
+          <span class="brand-mark">KB</span>
+          <span>
+            <strong>技术手账</strong>
+            <small>Personal Tech Blog</small>
+          </span>
+        </a>
+
+        <nav class="nav-list">
+          <button class="nav-item active" type="button" data-view-link="library">
+            <span class="nav-icon">#</span>
+            <span>文章库</span>
+          </button>
+          <button class="nav-item" type="button" data-view-link="topics">
+            <span class="nav-icon">[]</span>
+            <span>专题归档</span>
+          </button>
+          <button class="nav-item" type="button" data-view-link="editor">
+            <span class="nav-icon">+</span>
+            <span>写作台</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-note">
+          <span class="note-label">本周焦点</span>
+          <strong id="focusTopic">源码阅读</strong>
+          <span id="focusCount">0 篇笔记</span>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <label class="search-field">
+            <span aria-hidden="true">⌕</span>
+            <input id="searchInput" type="search" placeholder="搜索标题、摘要、标签" autocomplete="off" />
+          </label>
+          <div class="topbar-actions">
+            <button id="themeToggle" class="icon-button" type="button" title="切换主题" aria-label="切换主题">◐</button>
+          </div>
+        </header>
+
+        <section class="cover-panel" aria-labelledby="siteTitle">
+          <img src="assets/knowledge-cover.png" alt="技术写作桌面封面图" />
+          <div class="cover-copy">
+            <p class="eyebrow">工程笔记 / 源码阅读 / 架构复盘</p>
+            <h1 id="siteTitle">技术手账</h1>
+            <div class="cover-metrics" id="coverMetrics" aria-label="博客统计"></div>
+          </div>
+        </section>
+
+        <section class="view active" id="libraryView" data-view="library">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Library</p>
+              <h2>文章库</h2>
+            </div>
+            <div class="view-controls">
+              <select id="statusFilter" aria-label="状态筛选">
+                <option value="全部">全部状态</option>
+                <option value="已整理">已整理</option>
+                <option value="持续更新">持续更新</option>
+                <option value="草稿">草稿</option>
+              </select>
+              <select id="sortSelect" aria-label="排序方式">
+                <option value="date-desc">最新优先</option>
+                <option value="date-asc">最早优先</option>
+                <option value="readTime">阅读时长</option>
+                <option value="title">标题</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="filter-strip" id="categoryFilters" aria-label="分类筛选"></div>
+
+          <div class="content-grid">
+            <section class="article-list" id="articleList" aria-live="polite"></section>
+            <aside class="insights-panel" aria-label="归纳视图">
+              <div class="panel-head">
+                <p class="eyebrow">Index</p>
+                <h3>归纳视图</h3>
+              </div>
+              <div id="tagCloud" class="tag-cloud"></div>
+              <div id="seriesList" class="series-list"></div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="topicsView" data-view="topics">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Topics</p>
+              <h2>专题归档</h2>
+            </div>
+          </div>
+          <div id="topicBoard" class="topic-board"></div>
+        </section>
+
+        <section class="view" id="articleView" data-view="article">
+          <button class="ghost-button" type="button" data-view-link="library">← 返回文章库</button>
+          <article class="article-detail">
+            <div id="articleMeta" class="article-meta"></div>
+            <div class="reader-layout">
+              <nav id="toc" class="toc" aria-label="文章目录"></nav>
+              <div id="articleContent" class="article-content"></div>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" id="editorView" data-view="editor">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Studio</p>
+              <h2>写作台</h2>
+            </div>
+            <div class="view-controls">
+              <button id="newPostButton" class="ghost-button" type="button">新稿</button>
+              <button id="openLibraryButton" class="ghost-button" type="button">打开资料库</button>
+              <button id="saveLocalButton" class="ghost-button" type="button">保存到本地</button>
+              <button id="saveAsButton" class="ghost-button" type="button">另存资料库</button>
+              <button id="exportButton" class="ghost-button" type="button">导出</button>
+              <button id="importButton" class="ghost-button" type="button">导入</button>
+              <input id="importInput" type="file" accept="application/json" hidden />
+            </div>
+          </div>
+
+          <div class="storage-panel">
+            <strong>本地资料库</strong>
+            <span id="storageStatus">未绑定本地文件，保存文章时会先写入浏览器缓存。</span>
+          </div>
+
+          <form id="editorForm" class="editor-form">
+            <div class="form-grid">
+              <label>
+                <span>编辑文章</span>
+                <select id="postSelect"></select>
+              </label>
+              <label>
+                <span>标题</span>
+                <input id="postTitle" name="title" type="text" required />
+              </label>
+              <label>
+                <span>分类</span>
+                <input id="postCategory" name="category" type="text" list="categoryOptions" required />
+              </label>
+              <label>
+                <span>专题</span>
+                <input id="postSeries" name="series" type="text" />
+              </label>
+              <label>
+                <span>标签</span>
+                <input id="postTags" name="tags" type="text" placeholder="用逗号分隔" />
+              </label>
+              <label>
+                <span>状态</span>
+                <select id="postStatus" name="status">
+                  <option value="已整理">已整理</option>
+                  <option value="持续更新">持续更新</option>
+                  <option value="草稿">草稿</option>
+                </select>
+              </label>
+              <label>
+                <span>日期</span>
+                <input id="postDate" name="date" type="date" />
+              </label>
+              <label class="full-row">
+                <span>摘要</span>
+                <textarea id="postSummary" name="summary" rows="3" required></textarea>
+              </label>
+              <label class="full-row">
+                <span>正文</span>
+                <textarea id="postBody" name="body" rows="16" required></textarea>
+              </label>
+            </div>
+            <datalist id="categoryOptions"></datalist>
+            <div class="editor-actions">
+              <button class="primary-button" type="submit">保存文章</button>
+              <button id="deleteButton" class="danger-button" type="button">删除</button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>

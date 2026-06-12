@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "updatedAt": "2026-06-12T00:00:00.000Z",
+  "posts": [
+    {
+      "id": "test1",
+      "title": "test1",
+      "category": "测试网站",
+      "series": "无",
+      "status": "草稿",
+      "date": "2026-06-12",
+      "readTime": 1,
+      "tags": [
+        "开始"
+      ],
+      "summary": "测试本地网站的稳定性",
+      "body": "## 背景\n创建属于自己的博客\n\n## 关键记录\n\n## 后续"
+    },
+    {
+      "id": "tinytorch-tensor-lifecycle",
+      "title": "TinyTorch 张量生命周期笔记",
+      "category": "源码阅读",
+      "series": "TinyTorch 深读",
+      "status": "持续更新",
+      "date": "2026-06-12",
+      "readTime": 1,
+      "tags": [
+        "C++",
+        "Tensor",
+        "Autograd",
+        "Memory"
+      ],
+      "summary": "从 Storage、TensorImpl、Tensor 三层切入，梳理一个张量从构造、共享存储到参与反向传播的路径。",
+      "body": "## 入口\nTinyTorch 的张量抽象可以拆成三层：底层内存、元信息对象、用户可见句柄。\n\n## 生命周期\n- `Storage` 管理原始数据和释放策略。\n- `TensorImpl` 保存 shape、stride、dtype、device 等元信息。\n- `Tensor` 作为轻量句柄在 API 之间传递。\n\n## 需要继续追踪\n- 拷贝构造是否只共享 `TensorImpl`。\n- view 类操作是否复用同一块 `Storage`。\n- AutogradMeta 的创建时机。\n\n```cpp\nTensor a = randn({2, 3});\nTensor b = a.reshape({3, 2});\nauto c = b.sum();\nc.backward();\n```\n\n## 小结\n先看所有权，再看元信息，再看梯度边。这样读张量代码时不会在 API 表层绕圈。"
+    },
+    {
+      "id": "cuda-operator-debug-checklist",
+      "title": "CUDA 算子排查清单",
+      "category": "调试清单",
+      "series": "高性能计算",
+      "status": "已整理",
+      "date": "2026-06-08",
+      "readTime": 6,
+      "tags": [
+        "CUDA",
+        "Kernel",
+        "Profiler"
+      ],
+      "summary": "把维度、内存访问、同步点、数值误差和性能剖析拆成可重复执行的检查步骤。",
+      "body": "## 维度\n- grid 和 block 是否覆盖全部元素。\n- 边界判断是否和 flatten 逻辑一致。\n- shape broadcast 是否已经在 CPU 侧规范化。\n\n## 内存访问\n- 连续访存优先。\n- 避免非必要的 host-device 往返。\n- 先确认 correctness，再做 shared memory 优化。\n\n## 工具\n```bash\nncu --set full ./example\ncompute-sanitizer ./example\n```\n\n## 经验\n性能问题先看访存，再看 occupancy。数值问题先锁定最小输入，再对齐 CPU 参考实现。"
+    },
+    {
+      "id": "training-log-template",
+      "title": "模型训练日志模板",
+      "category": "实验记录",
+      "series": "训练系统",
+      "status": "已整理",
+      "date": "2026-05-31",
+      "readTime": 5,
+      "tags": [
+        "ML",
+        "Experiment",
+        "Reproducibility"
+      ],
+      "summary": "记录一次训练时必须保留的上下文：数据、代码版本、参数、指标曲线、异常和下一步判断。",
+      "body": "## 基础信息\n- 数据集版本\n- 代码提交号\n- 训练命令\n- 随机种子\n- 机器与 GPU 型号\n\n## 指标\n关注训练集和验证集的分叉位置。只看最终分数很容易漏掉过拟合和数据泄漏。\n\n## 复盘\n每次实验结束写三句话：做了什么，观察到什么，下一次改什么。"
+    },
+    {
+      "id": "script-to-reproducible-pipeline",
+      "title": "从脚本到可复现流水线",
+      "category": "工程实践",
+      "series": "研发效率",
+      "status": "草稿",
+      "date": "2026-05-19",
+      "readTime": 7,
+      "tags": [
+        "Build",
+        "CI",
+        "Workflow"
+      ],
+      "summary": "把临时脚本拆成参数、输入输出、日志、缓存和 CI 入口，让一次性工作变成团队资产。",
+      "body": "## 判断标准\n脚本被第二个人使用时，就要开始考虑可复现性。\n\n## 改造顺序\n- 参数集中到配置层。\n- 输入输出路径显式化。\n- 运行日志结构化。\n- 中间产物可缓存。\n- CI 中保留最小验证样例。\n\n## 风险\n不要一开始就做平台化。先让脚本稳定、可查、可重跑。"
+    },
+    {
+      "id": "attention-paper-notes",
+      "title": "注意力机制读书笔记",
+      "category": "论文笔记",
+      "series": "深度学习基础",
+      "status": "已整理",
+      "date": "2026-04-27",
+      "readTime": 9,
+      "tags": [
+        "Transformer",
+        "Attention",
+        "Paper"
+      ],
+      "summary": "从 query、key、value 的角色出发，把缩放点积注意力和多头注意力的直觉连到公式。",
+      "body": "## 直觉\nQuery 表示当前位置想找什么，Key 表示每个位置能被怎样匹配，Value 表示匹配后取回的信息。\n\n## 公式\n```text\nAttention(Q, K, V) = softmax(QK^T / sqrt(d_k))V\n```\n\n## 多头\n多头注意力不是简单增加参数量，而是允许模型在不同子空间里学习不同关系。\n\n## 记录\n读论文时把每个符号都翻译成一句自然语言，公式就会从墙变成路。"
+    }
+  ]
+}
