@@ -141,9 +141,8 @@ git push -u origin main
 
 3. 打开 GitHub 仓库页面。
 4. 进入 `Settings` -> `Pages`。
-5. `Build and deployment` 选择 `Deploy from a branch`。
-6. `Branch` 选择 `main`，目录选择 `/root`，然后保存。
-7. 等待 GitHub Pages 部署完成。
+5. `Build and deployment` 的 `Source` 选择 `GitHub Actions`。
+6. 保存后等待 GitHub Actions 部署完成。
 
 ### 如何访问
 
