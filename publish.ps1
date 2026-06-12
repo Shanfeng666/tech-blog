@@ -3,26 +3,44 @@ $ErrorActionPreference = "Stop"
 $logPath = Join-Path $PSScriptRoot "publish-log.txt"
 Start-Transcript -Path $logPath -Force | Out-Null
 
+function Invoke-Git {
+  param(
+    [Parameter(ValueFromRemainingArguments = $true)]
+    [string[]]$Arguments
+  )
+
+  & git @Arguments
+  if ($LASTEXITCODE -ne 0) {
+    throw "git $($Arguments -join ' ') failed with exit code $LASTEXITCODE"
+  }
+}
+
 try {
   Write-Host "Publishing tech blog to GitHub..." -ForegroundColor Cyan
   Write-Host "Working directory: $PSScriptRoot"
   Set-Location $PSScriptRoot
 
+  $safePath = $PSScriptRoot.Replace("\", "/")
+  Write-Host ""
+  Write-Host "Trusting repository directory for this Windows user:" -ForegroundColor Cyan
+  Write-Host $safePath
+  Invoke-Git config --global --add safe.directory $safePath
+
   Write-Host ""
   Write-Host "Local Git status:" -ForegroundColor Cyan
-  git status -sb
+  Invoke-Git status -sb
 
   Write-Host ""
   Write-Host "Remote:" -ForegroundColor Cyan
-  git remote -v
+  Invoke-Git remote -v
 
   Write-Host ""
   Write-Host "Pushing to GitHub..." -ForegroundColor Cyan
-  git push -u origin main
+  Invoke-Git push -u origin main
 
   Write-Host ""
   Write-Host "Checking remote branch..." -ForegroundColor Cyan
-  git ls-remote --heads origin main
+  Invoke-Git ls-remote --heads origin main
 
   Write-Host ""
   Write-Host "Repository:" -ForegroundColor Green
